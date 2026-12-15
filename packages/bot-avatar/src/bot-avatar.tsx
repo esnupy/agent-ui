@@ -81,6 +81,69 @@ export type BotAvatarProps = {
 const DEFAULT_SIZE = 96;
 
 /**
+ * Perfiles de opacidad, del centro al borde, que imitan un desenfoque gaussiano.
+ *
+ * El sombreado antes era una elipse con feGaussianBlur, y el navegador tenía que
+ * volver a desenfocarla en cada cuadro porque el cuerpo respira. Un degradado
+ * radial se ve igual y sale casi gratis. Cada elipse crece lo que antes ocupaba
+ * el difuminado: 10 unidades (2.5 σ con σ = 4) y 4 en la sombra (σ = 1.6).
+ */
+const BLUR_PROFILES = {
+  shade: [
+    [0, 1],
+    [0.4, 0.99],
+    [0.55, 0.89],
+    [0.7, 0.5],
+    [0.85, 0.11],
+    [1, 0],
+  ],
+  light: [
+    [0, 1],
+    [0.2, 0.97],
+    [0.4, 0.8],
+    [0.55, 0.5],
+    [0.7, 0.2],
+    [0.85, 0.05],
+    [1, 0],
+  ],
+  shadow: [
+    [0, 1],
+    [0.2, 0.98],
+    [0.4, 0.84],
+    [0.55, 0.6],
+    [0.7, 0.31],
+    [0.85, 0.11],
+    [1, 0],
+  ],
+} as const;
+
+const SPOT_FEATHER = 10;
+const SHADOW_FEATHER = 4;
+
+type SoftSpotProps = {
+  id: string;
+  profile: keyof typeof BLUR_PROFILES;
+  /** Clase de los stops: de ahí sale el color, para que el tema lo pueda cambiar. */
+  className: string;
+};
+
+/**
+ * Degradado radial que se desvanece como una mancha desenfocada.
+ *
+ * @param props - Id, perfil y clase del color.
+ * @returns El degradado, para ponerlo en `<defs>`.
+ */
+const SoftSpot = ({ id, profile, className }: SoftSpotProps) => {
+  return (
+    <radialGradient id={id}>
+      {BLUR_PROFILES[profile].map(([offset, opacity]) => (
+        <stop className={className} key={offset} offset={offset} stopOpacity={opacity} />
+      ))}
+    </radialGradient>
+  );
+};
+
+/**
  * Mascota animada para un agente.
  *
  * Trece formas que se transforman entre sí, ocho estados con su propia cara y
@@ -214,12 +277,11 @@ export const BotAvatar = ({
           <clipPath id={id("clip")}>
             <use href={`#${id("body")}`} />
           </clipPath>
-          <filter height="200%" id={id("soft")} width="200%" x="-50%" y="-50%">
-            <feGaussianBlur stdDeviation="4" />
-          </filter>
-          <filter height="300%" id={id("glow")} width="300%" x="-100%" y="-100%">
-            <feGaussianBlur stdDeviation="1.6" />
-          </filter>
+          <SoftSpot className="bot-avatar__shade-stop" id={id("shade")} profile="shade" />
+          <SoftSpot className="bot-avatar__light-stop" id={id("light")} profile="light" />
+          {shadow ? (
+            <SoftSpot className="bot-avatar__shadow-stop" id={id("shadow")} profile="shadow" />
+          ) : null}
           {finish === "fuzzy" ? (
             <filter
               colorInterpolationFilters="sRGB"
@@ -267,10 +329,10 @@ export const BotAvatar = ({
           <ellipse
             className="bot-avatar__shadow"
             data-part="shadow"
-            filter={url("glow")}
+            fill={url("shadow")}
             opacity={shadowOpacity(pose)}
-            rx={Math.round(geometry.halfWidth * 74) / 100}
-            ry="3.4"
+            rx={Math.round(geometry.halfWidth * 74) / 100 + SHADOW_FEATHER}
+            ry={3.4 + SHADOW_FEATHER}
             transform={shadowTransform(pose, frame.bottom)}
           />
         ) : null}
@@ -285,17 +347,17 @@ export const BotAvatar = ({
                 className="bot-avatar__shade"
                 cx="4"
                 cy="30"
-                filter={url("soft")}
-                rx="36"
-                ry="17"
+                fill={url("shade")}
+                rx={36 + SPOT_FEATHER}
+                ry={17 + SPOT_FEATHER}
               />
               <ellipse
                 className="bot-avatar__light"
                 cx="-11"
                 cy="-15"
-                filter={url("soft")}
-                rx="15"
-                ry="10"
+                fill={url("light")}
+                rx={15 + SPOT_FEATHER}
+                ry={10 + SPOT_FEATHER}
               />
               <ellipse
                 className="bot-avatar__spec"

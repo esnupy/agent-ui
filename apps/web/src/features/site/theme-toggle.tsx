@@ -2,12 +2,18 @@
 
 import { useEffect, useState } from "react";
 
+type ThemeToggleProps = {
+  /** Clases del botón; el header le da su propio estilo. */
+  className?: string;
+};
+
 /**
  * Alterna data-theme en el documento y lo recuerda en localStorage.
  *
+ * @param props - Clases del botón.
  * @returns El botón de tema.
  */
-export const ThemeToggle = () => {
+export const ThemeToggle = ({ className }: ThemeToggleProps) => {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [ready, setReady] = useState(false);
 
@@ -31,7 +37,10 @@ export const ThemeToggle = () => {
   return (
     <button
       aria-label={label}
-      className="inline-flex size-8 items-center justify-center text-zinc-700 transition-colors hover:text-zinc-950 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-50"
+      className={
+        className ??
+        "inline-flex size-8 items-center justify-center text-zinc-700 transition-colors hover:text-zinc-950 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-zinc-950 dark:text-zinc-300 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-50"
+      }
       onClick={handleToggle}
       type="button"
     >

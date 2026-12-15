@@ -1,11 +1,7 @@
-import { HomeHero } from "@/features/site/home-hero";
+import { HomeStage } from "@/features/home/home-stage";
 
 const HomePage = () => {
-  return (
-    <div>
-      <HomeHero />
-    </div>
-  );
+  return <HomeStage />;
 };
 
 export default HomePage;
