@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Newsreader, Public_Sans } from "next/font/google";
+import { Inter, Newsreader, Public_Sans, Quicksand } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import { brand } from "@/config";
@@ -20,6 +20,19 @@ const serif = Newsreader({
   variable: "--font-serif-face",
 });
 
+/** Quicksand para títulos y marca; Inter para la navegación y el inicio. */
+const display = Quicksand({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display-face",
+});
+
+const text = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-text-face",
+});
+
 export const metadata: Metadata = {
   title: {
     default: brand.name,
@@ -33,7 +46,7 @@ const themeBoot = `(function(){try{var key="theme";var stored=localStorage.getIt
 const RootLayout = ({ children }: { children: ReactNode }) => {
   return (
     <html
-      className={`${sans.variable} ${serif.variable}`}
+      className={`${sans.variable} ${serif.variable} ${display.variable} ${text.variable}`}
       data-theme="light"
       lang="es-MX"
       suppressHydrationWarning
